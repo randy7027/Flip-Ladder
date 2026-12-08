@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Flip Ladder">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#E8EDF1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1218" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAB3klEQVR42u3bMQ0AIAxFwTpgZEUA/i0gixrowMQAlzwBzc9thGh9SGVhAsEhOASH4BAcgkNwCA7BITgkOASH4BAcgkNwCA7BITgEhwSH4BAcgkNwFO01D3MhHHDAAQcccMABBxxwwGF6OOCAAw444IADDhfCAQcccMABBxxwwAEHHKaHAw444IADDjjgcCEccMDxQnDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHJ614IADDjjggAMOOFwIBxxwwAEHHHDAAQcccMABh+nhgAMOOOCAAw44XAgHHHDAAQcccMABBxxwmB4OXxN8TYADDjjggAMOOOCAAw444IADDjjggAMOOOCAAw44PLx5eIPDhXDAAQcccMABBxxwwAEHHHCYHg444IADDjjggMOFcMABBxxwwAEHHHDAAYfp4YADDjjggAMOXxN8TYADDjjggAMOOOCAAw444IADDjjggAMOOOCAAw444PDwBgcccMABBxxwwAGH6eGAAw444IADDjhcCAcccMABBxxwwAEHHHCYHg444IADDjjggMOFcMABBxxwwAEHHHDAAYfp4dBfwSE4BIfgEByCQ3AIDsEhOASHBIfgEByCQ3AIDsEhOASH4JDgEByCQ3Doagn0XG7O9KIodwAAAABJRU5ErkJggg==">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAB3klEQVR42u3bMQ0AIAxFwTpgZEUA/i0gixrowMQAlzwBzc9thGh9SGVhAsEhOASH4BAcgkNwCA7BITgkOASH4BAcgkNwCA7BITgEhwSH4BAcgkNwFO01D3MhHHDAAQcccMABBxxwwGF6OOCAAw444IADDhfCAQcccMABBxxwwAEHHKaHAw444IADDjjgcCEccMDxQnDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHJ614IADDjjggAMOOFwIBxxwwAEHHHDAAQcccMABh+nhgAMOOOCAAw44XAgHHHDAAQcccMABBxxwmB4OXxN8TYADDjjggAMOOOCAAw444IADDjjggAMOOOCAAw44PLx5eIPDhXDAAQcccMABBxxwwAEHHHCYHg444IADDjjggMOFcMABBxxwwAEHHHDAAYfp4YADDjjggAMOXxN8TYADDjjggAMOOOCAAw444IADDjjggAMOOOCAAw444PDwBgcccMABBxxwwAGH6eGAAw444IADDjhcCAcccMABBxxwwAEHHHCYHg444IADDjjggMOFcMABBxxwwAEHHHDAAYfp4dBfwSE4BIfgEByCQ3AIDsEhOASHBIfgEByCQ3AIDsEhOASH4JDgEByCQ3Doagn0XG7O9KIodwAAAABJRU5ErkJggg==">
+<style>html{-webkit-tap-highlight-color:transparent}</style>
+<title>Flip Ladder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: one thumb-reach column for a card show. Result and the counter number come first, inputs second, tab bar at the bottom. The ladder rail is literal: each hop is a rung. Yellow is reserved for the price-sticker tag. */
+:root{
+  --bg:#E8EDF1; --surface:#FFFFFF; --surface-2:#F1F5F8; --ink:#0F1720; --muted:#566676; --line:#C9D5DE;
+  --tag:#FFC72C; --tag-ink:#1A1400; --bar:#4A6785;
+  --gain:#0B6B47; --gain-bg:#DCF2E8; --loss:#C93428; --loss-bg:#FBE4E1; --focus:#1F5FD6;
+  --f-display:'Archivo',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1218; --surface:#151C24; --surface-2:#1C252F; --ink:#E9EFF5; --muted:#92A2B3; --line:#2A3643;
+    --tag:#FFC72C; --tag-ink:#1A1400; --bar:#6C93BC;
+    --gain:#3FD69A; --gain-bg:#11352A; --loss:#FF7266; --loss-bg:#3A1B18; --focus:#6AA0FF;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1218; --surface:#151C24; --surface-2:#1C252F; --ink:#E9EFF5; --muted:#92A2B3; --line:#2A3643;
+  --tag:#FFC72C; --tag-ink:#1A1400; --bar:#6C93BC;
+  --gain:#3FD69A; --gain-bg:#11352A; --loss:#FF7266; --loss-bg:#3A1B18; --focus:#6AA0FF;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:400 15px/1.45 var(--f-display);
+  padding-block:20px 112px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  -webkit-text-size-adjust:100%;
+}
+.app{max-width:560px;margin:0 auto;display:grid;gap:18px}
+#view{display:grid;gap:16px}
+#view>*{min-width:0}
+h1{margin:0;font:800 36px/1 var(--f-display);font-stretch:75%;letter-spacing:-.01em}
+h2{margin:0;font:700 17px/1.2 var(--f-display)}
+p{margin:0}
+.tagline{color:var(--muted);margin-top:6px}
+.stack{display:grid;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:14px;min-width:0}
+.lab,.field label,.k{font:600 11px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase}
+.lab,.field label{color:var(--muted)}
+.cap,.help,.note{color:var(--muted);font-size:13px;line-height:1.4}
+.help{margin-top:-2px}
+
+/* price-sticker tag */
+.tag{position:relative;background:var(--tag);color:var(--tag-ink);border-radius:8px 18px 18px 8px;padding:14px 16px 14px 46px}
+.tag::before{content:"";position:absolute;left:15px;top:15px;width:14px;height:14px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 2px rgba(26,20,0,.3)}
+.tag .k{opacity:.8;display:block}
+.tag-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:end;margin-top:8px}
+.tag .num{display:block;font:600 30px/1.05 var(--f-mono);letter-spacing:-.03em;margin-top:2px}
+.tag .arr{font:600 20px var(--f-mono);padding-bottom:5px}
+.tag p{margin-top:10px;font-size:13px;line-height:1.35}
+
+/* result */
+.result{display:grid;gap:10px}
+.r-big{font:800 56px/.95 var(--f-display);font-stretch:75%;letter-spacing:-.01em}
+.r-line{font-size:14px}
+.r-line.muted{color:var(--muted)}
+.gain{color:var(--gain);font-weight:600}
+.loss{color:var(--loss);font-weight:600}
+.warn{background:var(--loss-bg);color:var(--loss);border-radius:10px;padding:12px 14px;font-weight:600;font-size:14px;line-height:1.4}
+.good{background:var(--gain-bg);color:var(--gain);border-radius:10px;padding:12px 14px;font-weight:600;font-size:14px;line-height:1.4}
+
+/* meters */
+.meter{position:relative;height:12px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line)}
+.meter.s{height:8px}
+.meter .fill{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;background:var(--bar);transition:width .25s ease}
+.meter .fill.ok{background:var(--gain)}
+.meter .tick{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);transform:translateX(-1px);border-radius:1px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:8px;border-radius:99px;background:var(--bar);display:inline-block}
+.sw.t{width:2px;height:14px;border-radius:1px;background:var(--ink)}
+
+/* ladder rungs */
+.rungs{list-style:none;margin:0;padding:0}
+.rung{position:relative;padding:0 0 20px 44px;display:grid;gap:4px}
+.rung::before{content:"";position:absolute;left:13px;top:30px;bottom:2px;width:2px;background:var(--line)}
+.rung:last-child{padding-bottom:0}
+.rung:last-child::before{display:none}
+.rn{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font:600 13px/1 var(--f-mono);display:grid;place-items:center}
+.rt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;min-height:28px}
+.rt b{font-weight:700}
+.rv{font:600 17px var(--f-mono);letter-spacing:-.02em}
+.rs{font-size:13px;color:var(--muted);line-height:1.4}
+.rung .meter{margin-top:6px}
+
+/* sensitivity */
+.sens{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:8px}
+.cell{border:1px solid var(--line);border-radius:10px;padding:10px 8px;display:grid;gap:3px;background:var(--surface-2);min-width:0}
+.cell .k{color:var(--muted);font-size:10px}
+.cell b{font:600 16px var(--f-mono);letter-spacing:-.02em}
+.cell .s{font-size:11px;color:var(--muted)}
+.cell.ok{background:var(--gain-bg);border-color:transparent}
+.cell.ok b,.cell.ok .s{color:var(--gain)}
+
+/* forms */
+.field{display:grid;gap:6px;min-width:0}
+.lab-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lab-row span{font:600 15px var(--f-mono)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+input[type=text]{
+  width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;
+  background:var(--surface-2);color:var(--ink);font:500 16px var(--f-mono);
+}
+input[type=text]::placeholder{color:var(--muted);opacity:.75}
+.money{position:relative}
+.money::before{content:"$";position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font:500 16px var(--f-mono);pointer-events:none}
+.money input{padding-left:26px}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--focus)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.err{color:var(--loss);font-weight:600;font-size:14px;min-height:0}
+.err:empty{display:none}
+.hint-live{font-size:13px;color:var(--muted);min-height:0}
+.hint-live:empty{display:none}
+
+/* buttons */
+.btn{min-height:48px;padding:0 18px;border-radius:10px;border:1.5px solid transparent;font:700 15px var(--f-display);cursor:pointer;flex:1 1 auto}
+.btn.primary{background:var(--ink);color:var(--bg)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.danger{color:var(--loss)}
+.btn.armed{background:var(--loss);border-color:var(--loss);color:#fff}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.link{background:none;border:0;padding:8px 0;color:var(--muted);font:600 13px var(--f-display);text-decoration:underline;text-underline-offset:3px;cursor:pointer;justify-self:start;min-height:44px}
+
+/* ladders tab */
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px var(--f-display);cursor:pointer;max-width:70vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;margin:0}
+.stats dt{font:600 11px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stats dd{margin:4px 0 0;font:600 18px var(--f-mono);letter-spacing:-.02em}
+.hops{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.hop{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:4px;font-size:14px}
+.hop:first-child{border-top:0;padding-top:0}
+.hop-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.hop-h span{font-size:12px;color:var(--muted)}
+.hop .d{font-size:13px;color:var(--muted)}
+
+/* bottom nav */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
+  padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.nav-in{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:560px;margin:0 auto}
+.nav button{position:relative;display:grid;justify-items:center;gap:3px;min-height:52px;padding:8px 0 4px;border:0;background:none;color:var(--muted);font:600 12px var(--f-display);cursor:pointer;border-radius:10px}
+.nav button[aria-current="page"]{color:var(--ink)}
+.nav button[aria-current="page"]::before{content:"";position:absolute;top:-9px;left:25%;right:25%;height:3px;border-radius:0 0 3px 3px;background:var(--tag)}
+.count{position:absolute;top:2px;left:calc(50% + 10px);min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--ink);color:var(--bg);font:600 11px/18px var(--f-mono);text-align:center}
+
+[hidden]{display:none!important}
+
+/* step by step */
+.steps{margin:0;padding:0;list-style:none;display:grid;gap:14px;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding-left:36px;font-size:14px;line-height:1.5}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);font:600 12px/22px var(--f-mono);text-align:center}
+.steps b{font-weight:700}
+
+/* strong buys */
+.wlist{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.wrow{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding-top:14px;border-top:1px solid var(--line)}
+.wrow:first-child{border-top:0;padding-top:0}
+.thumb{width:56px;height:78px;object-fit:cover;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);display:block}
+.wb{display:grid;gap:5px;min-width:0;align-content:start}
+.wb b{overflow-wrap:anywhere}
+.wp{font:500 13px var(--f-mono)}
+.sigs{display:flex;flex-wrap:wrap;gap:6px}
+.sig{font-size:12px;padding:3px 8px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+.sig.good{background:var(--gain-bg);border-color:transparent;color:var(--gain);font-weight:600}
+.sig.bad{background:var(--loss-bg);border-color:transparent;color:var(--loss);font-weight:600}
+.verdict{display:inline-block;font:600 11px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border-radius:6px;justify-self:start;background:var(--surface-2);color:var(--muted)}
+.verdict.v-strong{background:var(--tag);color:var(--tag-ink)}
+.verdict.v-good{background:var(--gain-bg);color:var(--gain)}
+.wtop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wtop .link{min-height:32px;padding:0}
+.srow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center}
+.srow .thumb{width:44px;height:62px}
+.srow .btn{flex:none;min-height:40px;padding:0 14px}
+
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Flip Ladder</h1>
+    <p class="tagline">Sell fast. Rebuy under market. Repeat.</p>
+  </header>
+  <main id="view"></main>
+</div>
+
+<nav class="nav" aria-label="Sections">
+  <div class="nav-in">
+    <button type="button" data-tab="plan" aria-current="page">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+      Plan
+    </button>
+    <button type="button" data-tab="ladders" aria-current="false">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 3v18M17 3v18M7 7h10M7 12h10M7 17h10"/></svg>
+      Ladders
+      <span id="navCount" class="count" hidden></span>
+    </button>
+    <button type="button" id="navBuys" data-tab="buys" aria-current="false">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l9 9-8 8-9-9z"/><circle cx="7.5" cy="8.5" r="1.4"/></svg>
+      Buys
+    </button>
+  </div>
+</nav>
+
+<script>
+(function(){
+'use strict';
+
+/*PURE*/
+const EX={name:'Dragonite ex SIR',basis:700,market:500,exitDisc:25,flipDisc:5,buyDisc:25,hops:2,fee:0};
+
+// One hop = sell what you hold at a discount to market, then rebuy under market with that cash.
+function sim(p,buy){
+  const b=(buy==null?p.buyDisc:buy)/100, keep=1-p.fee/100;
+  const rows=[]; let mkt=p.market;
+  for(let i=1;i<=p.hops;i++){
+    const d=(i===1?p.exitDisc:p.flipDisc)/100;
+    const cash=mkt*(1-d)*keep;
+    const next=cash/(1-b);
+    rows.push({i:i,from:mkt,d:d*100,cash:cash,to:next});
+    mkt=next;
+  }
+  return rows;
+}
+function finalOf(p,buy){const r=sim(p,buy);return r.length?r[r.length-1].to:p.market;}
+// Smallest buy discount (percent) that gets back to what you paid in p.hops hops.
+function needBuy(p){
+  if(finalOf(p,0)>=p.basis) return 0;
+  if(finalOf(p,90)<p.basis) return null;
+  let lo=0,hi=90;
+  for(let k=0;k<40;k++){const mid=(lo+hi)/2; if(finalOf(p,mid)>=p.basis) hi=mid; else lo=mid;}
+  return hi;
+}
+// First hop at which the market value you hold reaches what you paid (0 = already there, null = never).
+function breakHop(p){
+  const keep=1-p.fee/100, b=p.buyDisc/100;
+  let mkt=p.market; if(mkt>=p.basis) return 0;
+  for(let i=1;i<=60;i++){
+    const d=(i===1?p.exitDisc:p.flipDisc)/100;
+    const next=mkt*(1-d)*keep/(1-b);
+    if(next>=p.basis) return i;
+    if(i>1&&next<=mkt) return null;
+    mkt=next;
+  }
+  return null;
+}
+function parseNum(s){
+  if(s==null) return null;
+  s=String(s).replace(/[$,\s]/g,''); if(s==='') return null;
+  const n=parseFloat(s); return isFinite(n)?n:null;
+}
+function money(n){
+  const a=Math.abs(n); let t;
+  if(a>=100) t=Math.round(a).toLocaleString('en-US');
+  else { t=a.toFixed(2); if(t.slice(-3)==='.00') t=t.slice(0,-3); }
+  return (n<0?'−$':'$')+t;
+}
+function pct(n){const r=Math.round(n*10)/10; return (Number.isInteger(r)?r:r.toFixed(1))+'%';}
+function under(d){const a=Math.abs(d); if(a<0.05) return 'at'; return pct(a)+(d>0?' under':' over');}
+function dur(ms){
+  const m=Math.round(ms/60000);
+  if(m<1) return 'under a minute';
+  if(m<60) return m+' min';
+  const h=Math.floor(m/60), r=m%60;
+  if(h<24) return h+' h'+(r?' '+r+' min':'');
+  const d=Math.floor(h/24), hh=h%24;
+  return d+' d'+(hh?' '+hh+' h':'');
+}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+// Buy signals for one card. All inputs are percentages, so EUR vs USD does not matter.
+// c = {tcg:{market,low}|null, cm:{avg1,avg7,avg30,trend}}; buyDisc = your ladder buy discount (percent).
+function signals(c,buyDisc){
+  const out={score:0,chips:[],falling:false,gap:null,dip30:null,dip7:null,label:'No signal'};
+  if(c.tcg&&c.tcg.market>0&&c.tcg.low>0){
+    const gap=(1-c.tcg.low/c.tcg.market)*100; out.gap=gap;
+    if(gap>=buyDisc){out.score+=2;out.chips.push({t:'Lowest listing '+pct(gap)+' under market',k:'good'});}
+    else if(gap>=buyDisc/2){out.score+=1;out.chips.push({t:'Lowest listing '+pct(gap)+' under market',k:'ok'});}
+  }
+  const m=c.cm||{}, now=m.avg1||m.trend;
+  if(now>0&&m.avg30>0){
+    const d=(1-now/m.avg30)*100; out.dip30=d;
+    if(d>=15){out.score+=2;out.chips.push({t:pct(d)+' under its 30-day average',k:'good'});}
+    else if(d>=7){out.score+=1;out.chips.push({t:pct(d)+' under its 30-day average',k:'ok'});}
+  }
+  if(now>0&&m.avg7>0){
+    const d=(1-now/m.avg7)*100; out.dip7=d;
+    if(d>=8){out.score+=1;out.chips.push({t:pct(d)+' under its 7-day average',k:'ok'});}
+  }
+  if(m.avg1>0&&m.avg7>0&&m.avg30>0&&m.avg1<m.avg7&&m.avg7<m.avg30){out.falling=true;out.chips.push({t:'Still sliding',k:'bad'});}
+  out.label=out.score>=4?'Strong buy':out.score>=3?'Good price':out.score>=1?'Fair':'No signal';
+  return out;
+}
+/*ENDPURE*/
+
+// ---------- state ----------
+const LS_KEY='flip-ladder-v1';
+// Live prices need outside network access, which the Claude viewer blocks. Standalone site only.
+const LIVE=!(window.claude&&window.claude.use);
+const API='https://api.tcgdex.net/v2/en';
+const LS_P='flip-ladder-prices-v1';
+let P={};
+try{ P=JSON.parse(localStorage.getItem(LS_P))||{}; }catch(e){ P={}; }
+let S={plan:Object.assign({},EX),ladders:[],watch:[],updatedAt:0};
+const ui={tab:'plan',active:null,creating:false,armed:null};
+let armT=null;
+
+function clamp(n,lo,hi){return Math.min(hi,Math.max(lo,n));}
+function norm(o){
+  const r={plan:Object.assign({},EX),ladders:[],watch:[],updatedAt:0};
+  if(o&&typeof o==='object'){
+    if(Array.isArray(o.watch)) r.watch=o.watch.filter(function(w){return w&&w.id;}).slice(0,60);
+    if(o.plan&&typeof o.plan==='object') r.plan=Object.assign(r.plan,o.plan);
+    if(Array.isArray(o.ladders)) r.ladders=o.ladders.filter(function(l){return l&&l.id;}).map(function(l){
+      return Object.assign({},l,{hops:Array.isArray(l.hops)?l.hops:[]});
+    });
+    r.updatedAt=+o.updatedAt||0;
+  }
+  const p=r.plan;
+  p.hops=clamp(Math.round(+p.hops||1),1,8);
+  ['basis','market'].forEach(function(k){p[k]=+p[k]>0?+p[k]:0;});
+  ['exitDisc','flipDisc','buyDisc','fee'].forEach(function(k){p[k]=clamp(+p[k]||0,0,90);});
+  p.name=String(p.name==null?'':p.name);
+  return r;
+}
+try{ const raw=localStorage.getItem(LS_KEY); if(raw) S=norm(JSON.parse(raw)); }catch(e){}
+
+// ---------- persistence: private db doc when signed in, localStorage always ----------
+let dbDoc=null, writing=false, dirty=false, timer=null;
+function touch(){
+  S.updatedAt=Date.now();
+  try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
+  clearTimeout(timer); timer=setTimeout(flush,700);
+}
+async function flush(){
+  clearTimeout(timer);
+  if(!dbDoc) return;
+  if(writing){ dirty=true; return; }
+  writing=true;
+  try{ await dbDoc.set({json:JSON.stringify(S),updatedAt:S.updatedAt}); }catch(e){}
+  writing=false;
+  if(dirty){ dirty=false; flush(); }
+}
+async function initDb(){
+  try{
+    const c=window.claude; if(!c||!c.use) return;
+    const got=await Promise.all([c.use('db'),c.use('user')]);
+    const db=got[0], user=got[1]; if(!db||!user) return;
+    const id=await user.id(); if(!id) return;
+    dbDoc=db.collection('data/users/'+id).doc('flipladder');
+    const snap=await dbDoc.get();
+    if(snap.exists){
+      const d=snap.data()||{};
+      if((d.updatedAt||0)>(S.updatedAt||0)){
+        S=norm(JSON.parse(d.json));
+        try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
+        render();
+      } else if((S.updatedAt||0)>(d.updatedAt||0)){ flush(); }
+    } else if(S.updatedAt>0){ flush(); }
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',function(){ if(document.hidden&&S.updatedAt) flush(); });
+
+// ---------- helpers ----------
+const view=document.getElementById('view');
+const byId=function(id){return document.getElementById(id);};
+const val=function(id){const e=byId(id); return e?e.value:'';};
+function uid(){return 'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function hopWord(n){return n===1?'hop':'hops';}
+function cur(){ return S.ladders.find(function(l){return l.id===ui.active;})||S.ladders[0]||null; }
+function meter(v,basis,small){
+  const max=Math.max(v,basis)*1.06, w=Math.max(1,v/max*100), t=basis/max*100;
+  return '<div class="meter'+(small?' s':'')+'" role="img" aria-label="'+esc(money(v))+' held, '+esc(money(basis))+' paid"><i class="fill'+(v>=basis?' ok':'')+'" style="width:'+w+'%"></i><b class="tick" style="left:'+t+'%"></b></div>';
+}
+function legend(basis){
+  return '<div class="legend"><span><i class="sw"></i>What you hold</span><span><i class="sw t"></i>Paid '+money(basis)+'</span></div>';
+}
+function tagHtml(label,sellFor,sellName,buyWorth,note){
+  return '<div class="tag"><span class="k">'+label+'</span><div class="tag-row"><div><span class="k">Sell '+esc(sellName)+' for</span><span class="num">'+money(sellFor)+'</span></div><span class="arr" aria-hidden="true">→</span><div><span class="k">Buy a card worth</span><span class="num">'+money(buyWorth)+'</span></div></div><p>'+note+'</p></div>';
+}
+
+// ---------- plan tab ----------
+function ro(k,v){return k==='hops'?v+' '+hopWord(v):pct(v);}
+function slider(k,label,help,min,max,step){
+  const v=S.plan[k];
+  return '<div class="field"><div class="lab-row"><label for="s_'+k+'">'+label+'</label><span id="ro_'+k+'">'+ro(k,v)+'</span></div>'+
+    '<input id="s_'+k+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'" data-pk="'+k+'">'+
+    '<p class="help">'+help+'</p></div>';
+}
+function renderPlan(){
+  const p=S.plan;
+  view.innerHTML=
+  '<div id="pOut1" class="stack"></div>'+
+  '<section class="card" aria-labelledby="h-card"><div class="stack"><h2 id="h-card">The card you are stuck with</h2><p class="help">Filled in with the Dragonite ex SIR example. Swap in your own numbers.</p></div>'+
+    '<div class="field"><label for="p_name">Card</label><input id="p_name" type="text" data-pk="name" data-kind="txt" value="'+esc(p.name)+'" autocomplete="off" enterkeyhint="done"></div>'+
+    '<div class="two">'+
+      '<div class="field"><label for="p_basis">You paid</label><div class="money"><input id="p_basis" type="text" inputmode="decimal" data-pk="basis" data-kind="num" value="'+(p.basis||'')+'" autocomplete="off" enterkeyhint="done"></div></div>'+
+      '<div class="field"><label for="p_market">Market now</label><div class="money"><input id="p_market" type="text" inputmode="decimal" data-pk="market" data-kind="num" value="'+(p.market||'')+'" autocomplete="off" enterkeyhint="done"></div></div>'+
+    '</div></section>'+
+  '<section class="card" aria-labelledby="h-disc"><h2 id="h-disc">Your discounts</h2>'+
+    slider('exitDisc','Quick-sale discount','Under market on the card you are stuck with, to turn it into cash today.',0,50,1)+
+    slider('flipDisc','Flip discount','Under market on every sale after that. Small, so each card moves fast.',0,25,1)+
+    slider('buyDisc','Buy discount','Under market on what you buy with that cash (trade value, show deals). This is where the profit comes from.',0,45,1)+
+    slider('hops','Hops','Sell-and-rebuy trades in a row.',1,8,1)+
+    slider('fee','Fees','Percent lost on each sale (shipping, platform, card reader). Zero for in-person trades.',0,15,0.5)+
+    '<button class="link" type="button" data-act="reset">Reset to the example</button>'+
+  '</section>'+
+  '<div id="pOut2" class="stack"></div>';
+  planOut();
+}
+function planOut(){
+  const p=S.plan, o1=byId('pOut1'), o2=byId('pOut2');
+  if(!o1||!o2) return;
+  if(!(p.basis>0&&p.market>0)){
+    o1.innerHTML='<p class="note card">Enter what you paid and what the card is worth today to see the ladder.</p>';
+    o2.innerHTML=''; return;
+  }
+  const name=p.name.trim()||'your card';
+  const rows=sim(p), r1=rows[0], fin=rows[rows.length-1].to;
+  const rec=fin/p.basis*100, short=p.basis-fin;
+  const be=breakHop(p), need=needBuy(p);
+  const m=(1-p.flipDisc/100)*(1-p.fee/100)/(1-p.buyDisc/100);
+
+  let h='';
+  h+=tagHtml('Hop 1 at the table',r1.cash,name,r1.to,
+    'That is '+under(r1.d)+' your '+money(r1.from)+' market. Rebuy at '+under(100*(1-r1.cash/r1.to))+' market, so '+money(r1.cash)+' buys '+money(r1.to)+' of card.');
+  h+='<section class="card result" aria-label="Result"><div><div class="lab">After '+p.hops+' '+hopWord(p.hops)+' you hold</div><div class="r-big">'+money(fin)+'</div><div class="cap">market value, against '+money(p.basis)+' paid</div></div>';
+  h+=meter(fin,p.basis)+legend(p.basis);
+  if(fin>=p.basis) h+='<p class="r-line gain">'+pct(rec)+' of what you paid, '+money(fin-p.basis)+' past break-even.</p>';
+  else h+='<p class="r-line"><b>'+pct(rec)+'</b> of what you paid back, <span class="loss">'+money(short)+' short</span>.</p>';
+
+  if(p.market>=p.basis){
+    h+='<p class="good">The card is already worth more than you paid. Hops here grow what you hold.</p>';
+  } else if(fin>=p.basis){
+    h+='<p class="good">You clear what you paid by hop '+be+'.</p>';
+  } else if(be){
+    h+='<p class="r-line">Break-even takes <b>'+be+' '+hopWord(be)+'</b> at these discounts. You set '+p.hops+'.</p>';
+  }
+  if(p.hops>=2&&m<=1){
+    h+='<p class="warn">Each flip after the first multiplies your holding by ×'+m.toFixed(2)+'. You sell '+pct(p.flipDisc)+' under market but only buy '+pct(p.buyDisc)+' under, so every hop loses value. Buy deeper than you sell.</p>';
+  }
+  if(need===null){
+    h+='<p class="r-line muted">No buy discount up to 90% breaks even in '+p.hops+' '+hopWord(p.hops)+'. Add hops or sell closer to market.</p>';
+  } else if(need>0&&p.market<p.basis){
+    const nn=Math.ceil(need*10)/10;
+    h+='<p class="r-line muted">To break even in '+p.hops+' '+hopWord(p.hops)+', buy at least <b>'+pct(nn)+'</b> under market each time.'+(nn>35?' That is a stretch.':'')+'</p>';
+  }
+  if(p.market<p.basis){
+    h+='<p class="r-line muted">Holding instead: the market has to rise '+pct((p.basis/p.market-1)*100)+' to get you even.</p>';
+  }
+  h+='</section>';
+  o1.innerHTML=h;
+
+  // rungs
+  const max=Math.max(p.basis,p.market,fin)*1.06;
+  const bar=function(v){
+    const w=Math.max(1,v/max*100), t=p.basis/max*100;
+    return '<div class="meter s"><i class="fill'+(v>=p.basis?' ok':'')+'" style="width:'+w+'%"></i><b class="tick" style="left:'+t+'%"></b></div>';
+  };
+  let li='<li class="rung"><span class="rn">0</span><div class="rt"><b>Now</b><span class="rv">'+money(p.market)+'</span></div><p class="rs">Holding '+esc(name)+' at market.</p>'+bar(p.market)+'</li>';
+  rows.forEach(function(r){
+    li+='<li class="rung"><span class="rn">'+r.i+'</span><div class="rt"><b>Hop '+r.i+'</b><span class="rv">'+money(r.to)+'</span></div>'+
+      '<p class="rs">Sell '+(r.i===1?esc(name):'that card')+' for '+money(r.cash)+', '+under(r.d)+' its '+money(r.from)+' market'+(p.fee>0?' (after fees)':'')+'.</p>'+
+      '<p class="rs">Buy a card worth '+money(r.to)+' for '+money(r.cash)+', '+under(100*(1-r.cash/r.to))+' market.</p>'+bar(r.to)+'</li>';
+  });
+  let g='<section class="card" aria-labelledby="h-lad"><div class="stack"><h2 id="h-lad">The ladder</h2><p class="cap">Market value you hold after each hop.</p></div><ol class="rungs">'+li+'</ol>'+legend(p.basis)+'</section>';
+
+  // step by step, in the order you would do it at the table
+  let st='<section class="card" aria-labelledby="h-steps"><div class="stack"><h2 id="h-steps">Step by step</h2><p class="cap">The same plan with your numbers, in the order you would do it.</p></div><ol class="steps">';
+  st+='<li><b>Know where you stand.</b> You paid '+money(p.basis)+'. '+esc(name)+' is worth '+money(p.market)+' at market'+(p.market<p.basis?', so you are down '+money(p.basis-p.market)+' on paper. Waiting means the market has to rise '+pct((p.basis/p.market-1)*100)+' before you are even':'')+'.</li>';
+  st+='<li><b>Sell it for cash, fast.</b> Take '+money(r1.cash)+' for '+esc(name)+', '+under(r1.d)+' market. You give up '+money(r1.from-r1.cash)+' of paper value to have cash in hand today.</li>';
+  st+='<li><b>Rebuy under market.</b> Spend that '+money(r1.cash)+' on a card worth '+money(r1.to)+' ('+under(100*(1-r1.cash/r1.to))+' market), for example on trade value or a show deal. Pick something you can resell quickly.</li>';
+  if(rows.length>1){
+    const r2=rows[1];
+    st+='<li><b>Flip it again, lighter.</b> Sell that card for '+money(r2.cash)+', only '+under(r2.d)+' market, so it moves fast. Rebuy a card worth '+money(r2.to)+' for the same '+money(r2.cash)+'.</li>';
+  }
+  if(rows.length>2){
+    st+='<li><b>Repeat.</b> Each later flip does the same thing: sell '+pct(p.flipDisc)+' under, buy '+pct(p.buyDisc)+' under. After hop '+p.hops+' you hold '+money(fin)+'.</li>';
+  }
+  st+='<li><b>Check your position, then stop or continue.</b> '+(fin>=p.basis?'You hold '+money(fin)+', past the '+money(p.basis)+' you paid. Stop here or keep going.':'You hold '+money(fin)+' against '+money(p.basis)+' paid, '+money(short)+' short. '+(be?'It takes '+be+' '+hopWord(be)+' at these discounts.':'These discounts will not get you there.'))+'</li>';
+  st+='<li><b>Log every real hop</b> in Ladders. Your actual discounts, not the planned ones, decide whether this works.</li></ol></section>';
+  g+=st;
+
+  const bs=[p.buyDisc-15,p.buyDisc-10,p.buyDisc-5,p.buyDisc].filter(function(x,i,a){return x>=0&&a.indexOf(x)===i;});
+  g+='<section class="card" aria-labelledby="h-sens"><div class="stack"><h2 id="h-sens">If you cannot buy that deep</h2><p class="cap">Where '+p.hops+' '+hopWord(p.hops)+' land at a smaller buy discount.</p></div><div class="sens">';
+  bs.forEach(function(b){
+    const f=finalOf(p,b), ok=f>=p.basis;
+    g+='<div class="cell'+(ok?' ok':'')+'"><span class="k">Buy '+pct(b)+' under</span><b>'+money(f)+'</b><span class="s">'+(ok?'clears paid':money(p.basis-f)+' short')+'</span></div>';
+  });
+  g+='</div><p class="note">These numbers are only as good as the deals you find. Log real hops in Ladders to see what you actually get.</p></section>';
+  g+='<div class="stack"><button class="btn primary" type="button" data-act="start">Start this ladder</button><p class="cap">Tracks each real hop you make and shows how close you are to what you paid.</p></div>';
+  o2.innerHTML=g;
+}
+
+// ---------- ladders tab ----------
+function info(l){
+  let hold={name:l.name,mkt:l.startMarket}, cash=0, prevPos=l.startMarket, prevT=l.created;
+  const steps=[];
+  l.hops.forEach(function(h,i){
+    const soldName=hold.name, before=hold.mkt;
+    cash+=h.soldFor-h.bPaid;
+    hold={name:h.bName,mkt:h.bMkt};
+    const pos=hold.mkt+cash;
+    steps.push({h:h,i:i,soldName:soldName,soldDisc:(1-h.soldFor/before)*100,buyDisc:(1-h.bPaid/h.bMkt)*100,before:prevPos,after:pos,gap:h.t-prevT});
+    prevPos=pos; prevT=h.t;
+  });
+  return {hold:hold,cash:cash,pos:hold.mkt+cash,steps:steps};
+}
+function emptyState(){
+  return '<section class="card"><h2>No ladders yet</h2><p>A ladder follows one stuck card as you hop it back toward what you paid. It logs every real trade so you see your actual discounts and speed.</p><div class="btn-row"><button class="btn primary" type="button" data-act="new">Start a ladder</button><button class="btn ghost" type="button" data-act="goplan">Open the plan</button></div></section>';
+}
+function newForm(){
+  const p=S.plan;
+  return '<section class="card"><h2>New ladder</h2><p class="help">One stuck card you want to hop back toward what you paid. It uses the discounts from your Plan: '+pct(p.exitDisc)+' quick sale, '+pct(p.flipDisc)+' flips, '+pct(p.buyDisc)+' buys.</p>'+
+    '<div class="field"><label for="n_name">Card</label><input id="n_name" type="text" placeholder="Dragonite ex SIR" autocomplete="off" enterkeyhint="done"></div>'+
+    '<div class="two"><div class="field"><label for="n_basis">You paid</label><div class="money"><input id="n_basis" type="text" inputmode="decimal" placeholder="700" autocomplete="off" enterkeyhint="done"></div></div>'+
+    '<div class="field"><label for="n_market">Market now</label><div class="money"><input id="n_market" type="text" inputmode="decimal" placeholder="500" autocomplete="off" enterkeyhint="done"></div></div></div>'+
+    '<p id="newErr" class="err" role="alert"></p>'+
+    '<div class="btn-row"><button class="btn primary" type="button" data-act="create">Create ladder</button><button class="btn ghost" type="button" data-act="cancel">Cancel</button></div></section>';
+}
+function renderLadders(){
+  if(ui.creating){ view.innerHTML=newForm(); return; }
+  if(!S.ladders.length){ view.innerHTML=emptyState(); return; }
+  const l=cur(); ui.active=l.id;
+  const I=info(l), n=l.hops.length;
+  const d=n===0?l.exitDisc:l.flipDisc;
+  const sellFor=I.hold.mkt*(1-d/100)*(1-l.fee/100);
+  const budget=sellFor+Math.max(0,I.cash);
+  const target=budget/(1-l.buyDisc/100);
+  const short=l.basis-I.pos;
+
+  let h='<div class="chips" role="group" aria-label="Ladders">';
+  S.ladders.forEach(function(x){ h+='<button class="chip" type="button" data-act="pick" data-id="'+esc(x.id)+'" aria-pressed="'+(x.id===l.id)+'">'+esc(x.name)+'</button>'; });
+  h+='<button class="chip" type="button" data-act="new">+ New</button></div>';
+
+  const age=Date.now()-l.created;
+  h+='<div class="stack"><h2>'+esc(l.name)+'</h2><p class="cap">Paid '+money(l.basis)+' · started '+(age<60000?'just now':dur(age)+' ago')+'</p></div>';
+
+  h+='<section class="card result" aria-label="Position"><div><div class="lab">Position value</div><div class="r-big">'+money(I.pos)+'</div>'+
+     '<div class="cap">Holding '+esc(I.hold.name)+', worth '+money(I.hold.mkt)+(Math.abs(I.cash)>=0.5?(I.cash>0?' plus '+money(I.cash)+' cash':' after '+money(-I.cash)+' from your pocket'):'')+'.</div></div>'+
+     meter(I.pos,l.basis)+legend(l.basis)+
+     (short>0?'<p class="r-line"><b>'+pct(I.pos/l.basis*100)+'</b> of what you paid back, <span class="loss">'+money(short)+' short</span>.</p>':'<p class="good">Past break-even by '+money(-short)+'. Keep hopping or stop here.</p>')+
+     '</section>';
+
+  h+=tagHtml('Hop '+(n+1)+' at the table',sellFor,I.hold.name,target,
+    'That is '+under(d)+' the '+money(I.hold.mkt)+' market. Rebuy at '+under(l.buyDisc)+' market'+(I.cash>0.5?', counting '+money(I.cash)+' cash on hand':'')+'.');
+
+  h+='<section class="card" aria-labelledby="h-log"><h2 id="h-log">Log a hop</h2>'+
+    '<div class="field"><label for="h_sold">Sold '+esc(I.hold.name)+' for</label><div class="money"><input id="h_sold" type="text" inputmode="decimal" data-hop="" placeholder="'+Math.round(sellFor)+'" autocomplete="off" enterkeyhint="done"></div></div>'+
+    '<div class="field"><label for="h_name">Bought card</label><input id="h_name" type="text" data-hop="" placeholder="Card name" autocomplete="off" enterkeyhint="done"></div>'+
+    '<div class="two"><div class="field"><label for="h_paid">You paid</label><div class="money"><input id="h_paid" type="text" inputmode="decimal" data-hop="" placeholder="'+Math.round(budget)+'" autocomplete="off" enterkeyhint="done"></div></div>'+
+    '<div class="field"><label for="h_mkt">Its market value</label><div class="money"><input id="h_mkt" type="text" inputmode="decimal" data-hop="" placeholder="'+Math.round(target)+'" autocomplete="off" enterkeyhint="done"></div></div></div>'+
+    '<div class="field"><label for="h_ago">Minutes ago (optional)</label><input id="h_ago" type="text" inputmode="numeric" placeholder="0" autocomplete="off" enterkeyhint="done"></div>'+
+    '<p id="hopHint" class="hint-live" aria-live="polite"></p><p id="hopErr" class="err" role="alert"></p>'+
+    '<button class="btn primary" type="button" data-act="log">Log hop</button></section>';
+
+  const gaps=n?(l.hops[n-1].t-l.created)/n:0;
+  const avgBuy=n?I.steps.reduce(function(a,s){return a+s.buyDisc;},0)/n:null;
+  h+='<section class="card" aria-labelledby="h-st"><h2 id="h-st">How it is going</h2><dl class="stats">'+
+    '<div><dt>Hops done</dt><dd>'+n+'</dd></div>'+
+    '<div><dt>Time per hop</dt><dd>'+(n?dur(gaps):'—')+'</dd></div>'+
+    '<div><dt>Cash left over</dt><dd>'+money(I.cash)+'</dd></div>'+
+    '<div><dt>Avg buy discount</dt><dd>'+(avgBuy==null?'—':pct(avgBuy))+'</dd></div></dl>'+
+    (avgBuy!=null&&avgBuy<l.buyDisc?'<p class="warn">You are buying '+pct(avgBuy)+' under market, short of your '+pct(l.buyDisc)+' target. That gap decides whether the ladder works.</p>':'')+
+    '</section>';
+
+  if(n){
+    h+='<section class="card" aria-labelledby="h-hist"><div class="hop-h"><h2 id="h-hist">History</h2><button class="link" type="button" data-act="undo">Undo last hop</button></div><ol class="hops">';
+    I.steps.slice().reverse().forEach(function(s){
+      const dlt=s.after-s.before;
+      h+='<li class="hop"><div class="hop-h"><b>Hop '+(s.i+1)+'</b><span>'+(s.i===0?dur(s.gap)+' after you started':dur(s.gap)+' after hop '+s.i)+'</span></div>'+
+        '<p>Sold <b>'+esc(s.soldName)+'</b> for '+money(s.h.soldFor)+' <span class="d">('+under(s.soldDisc)+' market)</span></p>'+
+        '<p>Bought <b>'+esc(s.h.bName)+'</b> for '+money(s.h.bPaid)+', worth '+money(s.h.bMkt)+' <span class="d">('+under(s.buyDisc)+' market)</span></p>'+
+        '<p class="d">Position '+money(s.before)+' → '+money(s.after)+' <span class="'+(dlt>=0?'gain':'loss')+'">('+(dlt>=0?'+':'−')+money(Math.abs(dlt))+')</span></p></li>';
+    });
+    h+='</ol></section>';
+  }
+  h+='<button class="btn ghost danger" type="button" data-act="del">Delete this ladder</button>';
+  view.innerHTML=h;
+}
+function hopHint(){
+  const l=cur(), el=byId('hopHint'); if(!l||!el) return;
+  const I=info(l);
+  const sold=parseNum(val('h_sold')), paid=parseNum(val('h_paid')), mkt=parseNum(val('h_mkt'));
+  const parts=[];
+  if(sold>0) parts.push('Sold '+under((1-sold/I.hold.mkt)*100)+' market');
+  if(paid>0&&mkt>0){
+    const bd=(1-paid/mkt)*100;
+    parts.push('Bought '+under(bd)+' market'+(bd<l.buyDisc?' (target '+pct(l.buyDisc)+')':''));
+  }
+  el.textContent=parts.join(' · ');
+}
+function setErr(id,msg){const e=byId(id); if(e) e.textContent=msg;}
+function logHop(){
+  const l=cur(); if(!l) return;
+  const sold=parseNum(val('h_sold')), name=val('h_name').trim(), paid=parseNum(val('h_paid')), mkt=parseNum(val('h_mkt'));
+  const ago=Math.max(0,parseNum(val('h_ago'))||0);
+  if(!(sold>0)) return setErr('hopErr','Enter what you sold the card for.');
+  if(!name) return setErr('hopErr','Name the card you bought.');
+  if(!(paid>0)) return setErr('hopErr','Enter what you paid for it.');
+  if(!(mkt>0)) return setErr('hopErr','Enter its market value.');
+  let t=Date.now()-ago*60000;
+  const last=l.hops[l.hops.length-1];
+  t=Math.max(t,last?last.t:l.created);
+  l.hops.push({t:t,soldFor:sold,bName:name,bPaid:paid,bMkt:mkt});
+  touch(); render();
+}
+function createLadder(){
+  const name=val('n_name').trim(), basis=parseNum(val('n_basis')), mkt=parseNum(val('n_market'));
+  if(!name) return setErr('newErr','Name the card.');
+  if(!(basis>0)) return setErr('newErr','Enter what you paid.');
+  if(!(mkt>0)) return setErr('newErr','Enter the market value today.');
+  const p=S.plan;
+  const l={id:uid(),name:name,basis:basis,startMarket:mkt,exitDisc:p.exitDisc,flipDisc:p.flipDisc,buyDisc:p.buyDisc,fee:p.fee,created:Date.now(),hops:[]};
+  S.ladders.push(l); ui.active=l.id; ui.creating=false; touch(); render();
+}
+function armBtn(b,key,label){
+  ui.armed=key; b.dataset.label=b.textContent; b.textContent=label; b.classList.add('armed');
+  clearTimeout(armT);
+  armT=setTimeout(function(){
+    if(ui.armed===key){ ui.armed=null; if(b.isConnected){ b.textContent=b.dataset.label; b.classList.remove('armed'); } }
+  },4000);
+}
+
+// ---------- buys tab (live prices from TCGdex, standalone site only) ----------
+function ago(iso){
+  const t=Date.parse(iso); if(!t) return '';
+  const ms=Date.now()-t; return ms<60000?'just now':dur(ms)+' ago';
+}
+function thumb(url){
+  return (typeof url==='string'&&url.indexOf('https://')===0)?'<img class="thumb" src="'+esc(url)+'/low.webp" alt="" loading="lazy">':'<div class="thumb"></div>';
+}
+function shrink(c){
+  const pr=c.pricing||{}, tp=pr.tcgplayer||{}, cm=pr.cardmarket||{};
+  let best=null;
+  Object.keys(tp).forEach(function(k){
+    const v=tp[k];
+    if(v&&typeof v==='object'&&v.marketPrice>0&&(!best||v.marketPrice>best.market)) best={variant:k,market:v.marketPrice,low:v.lowPrice>0?v.lowPrice:null};
+  });
+  if(best) best.updated=tp.updated||'';
+  const g=function(k){return cm[k]>0?cm[k]:(cm[k+'-holo']>0?cm[k+'-holo']:null);};
+  return {id:c.id,name:c.name,set:(c.set&&c.set.name)||'',rarity:c.rarity||'',img:c.image||'',tcg:best,
+    cm:{avg1:g('avg1'),avg7:g('avg7'),avg30:g('avg30'),trend:g('trend'),updated:cm.updated||''}};
+}
+async function loadCard(id){
+  const r=await fetch(API+'/cards/'+encodeURIComponent(id));
+  if(!r.ok) throw new Error('http '+r.status);
+  return shrink(await r.json());
+}
+function saveP(){ try{ localStorage.setItem(LS_P,JSON.stringify(P)); }catch(e){} }
+async function loadAll(force){
+  const ids=S.watch.map(function(w){return w.id;}).filter(function(id){
+    return force||!P[id]||!P[id].c||Date.now()-P[id].t>30*60000;
+  });
+  let i=0;
+  async function worker(){
+    while(i<ids.length){
+      const id=ids[i++];
+      try{ P[id]={t:Date.now(),c:await loadCard(id)}; }
+      catch(e){ P[id]=Object.assign({},P[id],{err:true}); }
+      if(ui.tab==='buys') buyList();
+    }
+  }
+  await Promise.all([worker(),worker(),worker()]);
+  saveP();
+}
+function rowHtml(r){
+  const w=r.w, c=r.c;
+  if(!c){
+    return '<li class="wrow">'+thumb(w.img)+'<div class="wb"><div class="wtop"><b>'+esc(w.name)+'</b><button class="link" type="button" data-act="unwatch" data-id="'+esc(w.id)+'">Remove</button></div><span class="cap">'+(r.err?'Could not load prices. Tap Refresh prices to retry.':'Loading prices…')+'</span></div></li>';
+  }
+  const sg=r.sg, cls=sg.score>=4?'v-strong':sg.score>=3?'v-good':'';
+  const price=c.tcg?money(c.tcg.market)+' market'+(c.tcg.low?' · low '+money(c.tcg.low):''):'No TCGplayer price';
+  const upd=c.tcg&&c.tcg.updated?ago(c.tcg.updated):'';
+  return '<li class="wrow">'+thumb(c.img||w.img)+'<div class="wb">'+
+    '<div class="wtop"><b>'+esc(c.name||w.name)+'</b><button class="link" type="button" data-act="unwatch" data-id="'+esc(w.id)+'">Remove</button></div>'+
+    '<span class="cap">'+esc([c.set,c.rarity].filter(Boolean).join(' · '))+'</span>'+
+    '<span class="verdict '+cls+'">'+sg.label+'</span>'+
+    '<span class="wp">'+price+'</span>'+
+    (sg.chips.length?'<div class="sigs">'+sg.chips.map(function(x){return '<span class="sig '+x.k+'">'+esc(x.t)+'</span>';}).join('')+'</div>':'')+
+    (upd?'<span class="cap">Price updated '+upd+'</span>':'')+
+    '</div></li>';
+}
+function buyList(){
+  const el=byId('buyList'); if(!el) return;
+  if(!S.watch.length){ el.innerHTML='<li class="note">Nothing watched yet. Search for a card above and tap Watch.</li>'; return; }
+  const bd=S.plan.buyDisc;
+  const rows=S.watch.map(function(w){
+    const e=P[w.id], c=e&&e.c;
+    return {w:w,c:c||null,err:!!(e&&e.err),sg:c?signals(c,bd):null};
+  });
+  rows.sort(function(a,b){
+    return (b.sg?b.sg.score:-1)-(a.sg?a.sg.score:-1)||((b.sg&&b.sg.dip30)||0)-((a.sg&&a.sg.dip30)||0);
+  });
+  el.innerHTML=rows.map(rowHtml).join('');
+}
+function renderBuys(){
+  const bd=S.plan.buyDisc;
+  view.innerHTML=
+  '<section class="card"><div class="stack"><h2>Strong buys</h2><p class="cap">Cards on your watchlist, ranked by how cheap they are right now. For the ladder, a strong buy has its lowest listing at least '+pct(bd)+' under market, your buy discount.</p></div></section>'+
+  '<section class="card"><h2>Add a card</h2>'+
+    '<div class="field"><label for="b_q">Card name</label><input id="b_q" type="text" placeholder="Dragonite ex" autocomplete="off" enterkeyhint="search"></div>'+
+    '<button class="btn primary" type="button" data-act="search">Search</button>'+
+    '<p id="buyMsg" class="hint-live" aria-live="polite"></p><ul id="buyRes" class="wlist"></ul></section>'+
+  '<section class="card"><div class="wtop"><h2>Watchlist</h2><button class="link" type="button" data-act="refresh">Refresh prices</button></div>'+
+    '<ul id="buyList" class="wlist"></ul>'+
+    '<p class="note">Signals come from TCGplayer prices and 7 and 30 day averages from Cardmarket. The lowest listing can be a damaged copy, and a card that keeps sliding can keep sliding. Check condition and recent sales before you buy.</p></section>';
+  buyList(); loadAll(false);
+}
+async function doSearch(){
+  const q=val('b_q').trim(), msg=byId('buyMsg'), res=byId('buyRes'); if(!msg||!res) return;
+  if(!q){ msg.textContent='Type a card name.'; return; }
+  msg.textContent='Searching…'; res.innerHTML='';
+  try{
+    const r=await fetch(API+'/cards?name='+encodeURIComponent(q));
+    if(!r.ok) throw new Error('http '+r.status);
+    const a=await r.json(), list=Array.isArray(a)?a:[];
+    if(!list.length){ msg.textContent='No cards found. Try a shorter name.'; return; }
+    msg.textContent=list.length>20?'Showing 20 of '+list.length+'. Add more of the name to narrow it.':list.length+' found.';
+    res.innerHTML=list.slice(0,20).map(function(c){
+      const on=S.watch.some(function(w){return w.id===c.id;});
+      return '<li class="srow">'+thumb(c.image)+'<div class="wb"><b>'+esc(c.name)+'</b><span class="cap">'+esc(c.id)+'</span></div>'+
+        '<button class="btn ghost" type="button" data-act="watch" data-id="'+esc(c.id)+'" data-name="'+esc(c.name)+'" data-img="'+esc(c.image||'')+'"'+(on?' disabled':'')+'>'+(on?'Watching':'Watch')+'</button></li>';
+    }).join('');
+  }catch(e){ msg.textContent='Could not reach the price service. Check your connection and try again.'; }
+}
+
+// ---------- events ----------
+view.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&e.target.id==='b_q'){ e.preventDefault(); doSearch(); }
+});
+view.addEventListener('input',function(e){
+  const t=e.target, k=t.dataset.pk;
+  if(k){
+    if(t.type==='range'){
+      S.plan[k]=+t.value;
+      const r=byId('ro_'+k); if(r) r.textContent=ro(k,+t.value);
+    } else if(t.dataset.kind==='num'){ S.plan[k]=parseNum(t.value)||0; }
+    else { S.plan[k]=t.value; }
+    planOut(); touch();
+  } else if(t.dataset.hop!==undefined){ hopHint(); }
+});
+document.addEventListener('click',function(e){
+  const nb=e.target.closest('.nav button[data-tab]');
+  if(nb){ ui.tab=nb.dataset.tab; ui.creating=false; render(); window.scrollTo(0,0); return; }
+  const b=e.target.closest('[data-act]'); if(!b) return;
+  const a=b.dataset.act;
+  if(a==='reset'){ S.plan=Object.assign({},EX); touch(); render(); }
+  else if(a==='start'){
+    const p=S.plan; if(!(p.basis>0&&p.market>0)) return;
+    const l={id:uid(),name:p.name.trim()||'Untitled card',basis:p.basis,startMarket:p.market,exitDisc:p.exitDisc,flipDisc:p.flipDisc,buyDisc:p.buyDisc,fee:p.fee,created:Date.now(),hops:[]};
+    S.ladders.push(l); ui.active=l.id; ui.tab='ladders'; ui.creating=false; touch(); render(); window.scrollTo(0,0);
+  }
+  else if(a==='new'){ ui.creating=true; render(); window.scrollTo(0,0); }
+  else if(a==='cancel'){ ui.creating=false; render(); }
+  else if(a==='goplan'){ ui.tab='plan'; render(); window.scrollTo(0,0); }
+  else if(a==='create'){ createLadder(); }
+  else if(a==='pick'){ ui.active=b.dataset.id; render(); }
+  else if(a==='log'){ logHop(); }
+  else if(a==='search'){ doSearch(); }
+  else if(a==='refresh'){ loadAll(true); }
+  else if(a==='watch'){
+    const id=b.dataset.id;
+    if(!S.watch.some(function(w){return w.id===id;})) S.watch.push({id:id,name:b.dataset.name||id,img:b.dataset.img||''});
+    b.textContent='Watching'; b.disabled=true; touch(); loadAll(false);
+  }
+  else if(a==='unwatch'){ S.watch=S.watch.filter(function(w){return w.id!==b.dataset.id;}); touch(); buyList(); }
+  else if(a==='undo'){
+    if(ui.armed==='undo'){ const l=cur(); if(l){ l.hops.pop(); touch(); } ui.armed=null; render(); }
+    else armBtn(b,'undo','Tap again to undo');
+  }
+  else if(a==='del'){
+    if(ui.armed==='del'){ const l=cur(); if(l){ S.ladders=S.ladders.filter(function(x){return x.id!==l.id;}); ui.active=null; touch(); } ui.armed=null; render(); }
+    else armBtn(b,'del','Tap again to delete');
+  }
+});
+
+function render(){
+  ui.armed=null;
+  document.querySelectorAll('.nav button[data-tab]').forEach(function(b){ b.setAttribute('aria-current',b.dataset.tab===ui.tab?'page':'false'); });
+  const c=byId('navCount'); if(c){ c.textContent=S.ladders.length||''; c.hidden=!S.ladders.length; }
+  if(ui.tab==='buys'&&!LIVE) ui.tab='plan';
+  if(ui.tab==='plan') renderPlan(); else if(ui.tab==='buys') renderBuys(); else renderLadders();
+}
+(function(){
+  const nb=byId('navBuys'); if(nb) nb.hidden=!LIVE;
+  const ni=document.querySelector('.nav-in'); if(ni) ni.style.gridTemplateColumns='repeat('+(LIVE?3:2)+',1fr)';
+})();
+render();
+initDb();
+})();
+</script>
+</body>
+</html>
